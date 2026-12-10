@@ -29,6 +29,13 @@ Construo **pipelines, automações e APIs com Python e SQL**, com foco em qualid
 
 ### Projetos em destaque
 
+**Projetos pessoais de IA e automação**
+
+| Projeto | O que você pode experimentar |
+| --- | --- |
+| [CotaFlux](https://github.com/danielgermano-data/danielgermano-data/tree/main/projetos/cotaflux) | Envie um pedido de locação em português, confira o orçamento e aprove a reserva. Integra n8n, Python e IA local. |
+| [Pedido em Dia](https://github.com/danielgermano-data/danielgermano-data/tree/main/projetos/pedido-em-dia) | Processe um e-mail com dois pedidos em PDF e veja qual deles precisa de revisão. Inclui um fluxo para Power Automate. |
+
 <a href="https://github.com/danielgermano-data/bankguard">
   <img src="./assets/bankguard-card.svg" alt="BankGuard — plataforma de dados bancários" width="100%" />
 </a>

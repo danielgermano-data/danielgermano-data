@@ -1,0 +1,52 @@
+{
+  "schema": "1.0",
+  "details": {
+    "displayName": "Pedido em Dia - Anexos do Outlook",
+    "description": "Encaminha anexos PDF à API de conferência. Configure sua conexão Outlook e o endereço HTTPS antes de ativar.",
+    "createdTime": "2026-12-10T00:00:00Z",
+    "packageTelemetryId": "9441e834-3584-4bb2-a0e5-a7c6b62d1244",
+    "creator": "N/A",
+    "sourceEnvironment": ""
+  },
+  "resources": {
+    "25d41b94-bf51-4763-9c7b-34f6902fd006": {
+      "type": "Microsoft.Flow/flows",
+      "suggestedCreationType": "New",
+      "creationType": "Existing, New, Update",
+      "details": {
+        "displayName": "Pedido em Dia - Anexos do Outlook"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Root",
+      "dependsOn": [
+        "00261c4a-cb2b-4e5c-98e1-47a695127019",
+        "c97e6202-a490-4c62-938c-25bb3b810d0d"
+      ]
+    },
+    "00261c4a-cb2b-4e5c-98e1-47a695127019": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+      "name": "shared_office365",
+      "type": "Microsoft.PowerApps/apis",
+      "suggestedCreationType": "Existing",
+      "details": {
+        "displayName": "Office 365 Outlook"
+      },
+      "configurableBy": "System",
+      "hierarchy": "Child",
+      "dependsOn": []
+    },
+    "c97e6202-a490-4c62-938c-25bb3b810d0d": {
+      "type": "Microsoft.PowerApps/apis/connections",
+      "suggestedCreationType": "Existing",
+      "creationType": "Existing",
+      "details": {
+        "displayName": "Office 365 Outlook"
+      },
+      "configurableBy": "User",
+      "hierarchy": "Child",
+      "dependsOn": [
+        "00261c4a-cb2b-4e5c-98e1-47a695127019"
+      ]
+    }
+  }
+}

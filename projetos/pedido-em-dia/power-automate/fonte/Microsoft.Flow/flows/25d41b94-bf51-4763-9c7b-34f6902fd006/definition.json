@@ -1,0 +1,111 @@
+{
+  "name": "25d41b94-bf51-4763-9c7b-34f6902fd006",
+  "id": "/providers/Microsoft.Flow/flows/25d41b94-bf51-4763-9c7b-34f6902fd006",
+  "type": "Microsoft.Flow/flows",
+  "properties": {
+    "displayName": "Pedido em Dia - Anexos do Outlook",
+    "apiId": "/providers/Microsoft.PowerApps/apis/shared_logicflows",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "Ao_receber_email": {
+          "type": "OpenApiConnectionNotification",
+          "inputs": {
+            "parameters": {
+              "includeAttachments": true,
+              "fetchOnlyWithAttachment": true,
+              "folderPath": "Inbox"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "connectionName": "shared_office365",
+              "operationId": "OnNewEmailV3"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']"
+        }
+      },
+      "actions": {
+        "Para_cada_anexo": {
+          "type": "Foreach",
+          "foreach": "@triggerOutputs()?['body/attachments']",
+          "runAfter": {},
+          "actions": {
+            "Somente_PDF": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "endsWith": [
+                      "@toLower(coalesce(item()?['name'], ''))",
+                      ".pdf"
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@coalesce(item()?['isInline'], false)",
+                      false
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Conferir_documento": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "https://example.invalid/documentos",
+                    "headers": {
+                      "Content-Type": "application/json"
+                    },
+                    "body": {
+                      "mensagem": "@triggerOutputs()?['body/id']",
+                      "arquivo": "@item()?['name']",
+                      "conteudo_base64": "@item()?['contentBytes']"
+                    }
+                  },
+                  "runAfter": {},
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "connectionReferences": {
+      "shared_office365": {
+        "connectionName": "shared-office365-rebind",
+        "source": "Embedded",
+        "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+        "tier": "NotSpecified"
+      }
+    },
+    "flowFailureAlertSubscribed": false,
+    "isManaged": false
+  }
+}

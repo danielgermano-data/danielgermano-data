@@ -1,0 +1,69 @@
+{
+  "modelo": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+  "casos": [
+    {
+      "caso": "regular",
+      "esperado": "registrado",
+      "observado": "registrado",
+      "motivos": [],
+      "classes_da_ia": [
+        null,
+        "fornecedor",
+        "pedido",
+        null,
+        "item",
+        "item",
+        "total"
+      ],
+      "acertou": true
+    },
+    {
+      "caso": "divergente",
+      "esperado": "revisao",
+      "observado": "revisao",
+      "motivos": [
+        "extracao_ia_divergente",
+        "total_divergente"
+      ],
+      "classes_da_ia": [
+        null,
+        "outro",
+        "pedido",
+        "item",
+        "total"
+      ],
+      "acertou": true
+    },
+    {
+      "caso": "desconhecido",
+      "esperado": "revisao",
+      "observado": "revisao",
+      "motivos": [
+        "fornecedor_desconhecido",
+        "pedido_sem_cadastro"
+      ],
+      "classes_da_ia": [
+        null,
+        "fornecedor",
+        "pedido",
+        "item",
+        "total"
+      ],
+      "acertou": true
+    },
+    {
+      "caso": "rotulos-alternativos",
+      "esperado": "registrado",
+      "observado": "registrado",
+      "motivos": [],
+      "classes_da_ia": [
+        null,
+        "fornecedor",
+        "pedido",
+        "item",
+        "total"
+      ],
+      "acertou": true
+    }
+  ]
+}

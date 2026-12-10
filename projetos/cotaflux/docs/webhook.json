@@ -1,0 +1,13 @@
+{
+  "n8n": "2.50.9",
+  "transporte": "Webhook HTTP local",
+  "motor": "regras",
+  "retornos": [
+    "aguarda_dados",
+    "aguarda_aprovacao",
+    "aguarda_aprovacao",
+    "sem_estoque"
+  ],
+  "total_centavos": 24000,
+  "reentrega_preservou_orcamento": true
+}

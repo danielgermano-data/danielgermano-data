@@ -1,0 +1,25 @@
+{
+  "modelo": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+  "entrada": "exemplos/entrada.eml",
+  "entregas": 2,
+  "registros_finais": 2,
+  "documentos": [
+    {
+      "id": 2,
+      "arquivo": "divergente.pdf",
+      "pedido": "PC-1002",
+      "status": "revisao",
+      "motivos": [
+        "extracao_ia_divergente",
+        "total_divergente"
+      ]
+    },
+    {
+      "id": 1,
+      "arquivo": "regular.pdf",
+      "pedido": "PC-1001",
+      "status": "registrado",
+      "motivos": []
+    }
+  ]
+}

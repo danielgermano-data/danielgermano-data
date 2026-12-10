@@ -1,0 +1,90 @@
+{
+  "name": "CotaFlux · preparar orçamento",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cotaflux",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "86fdbe5a-5d7d-4872-aeb7-92364890146f",
+      "name": "Pedido recebido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "dcbf6370-92a7-422f-8bba-e386ad9f15b8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8011/interpretacoes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 110000
+        }
+      },
+      "id": "125cb62a-3799-4555-9717-c7f5d924ac90",
+      "name": "Interpretar mensagem",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8011/eventos/{{ $json.evento }}/processar",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "24f6473a-9241-4b9a-a9d3-82f2c1aa5607",
+      "name": "Consultar estoque e registrar no CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Pedido recebido": {
+      "main": [
+        [
+          {
+            "node": "Interpretar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Consultar estoque e registrar no CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "CotaFluxDemo0001",
+  "versionId": "d82e7638-21a6-40dd-a4e2-b8c243627943",
+  "pinData": {}
+}

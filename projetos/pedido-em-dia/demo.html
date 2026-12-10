@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Pedido em Dia · Conferência de compras</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        16px/1.5 "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 30px 6vw 80px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    header a {
+      color: inherit;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: clamp(2.7rem, 7vw, 5.4rem);
+      letter-spacing: -0.06em;
+      line-height: 1;
+      margin: 44px 0 16px;
+    }
+    h2 {
+      font-size: 1.55rem;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.035em;
+    }
+    p {
+      max-width: 670px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 14px 0 5px;
+    }
+    textarea,
+    input,
+    select {
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      padding: 10px 12px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 9px 13px;
+      border-radius: 5px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.17fr 1fr;
+      gap: 24px;
+      margin-top: 30px;
+    }
+    .panel {
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+    output {
+      display: block;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .row {
+      display: block;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    .row button {
+      padding: 3px 8px;
+      margin-left: 10px;
+    }
+    small {
+      font-size: 0.83rem;
+    }
+    .panel p {
+      margin: 5px 0 10px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    details {
+      margin-top: 18px;
+    }
+    pre {
+      overflow: auto;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--bg);
+      padding: 10px;
+    }
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 18px;
+      }
+      main {
+        padding: 20px 5vw 50px;
+      }
+      h1 {
+        margin-top: 30px;
+      }
+    }
+    :root {
+      --bg: #f1f5f1;
+      --paper: #fff;
+      --ink: #15382d;
+      --accent: #176848;
+      --line: #a9beb0;
+      --focus: #86470c;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.07em;
+    }
+    .panel:nth-child(2) {
+      border-radius: 15px;
+      background: #e1eee5;
+    }
+    .row {
+      border-color: #a9beb0;
+    }
+  </style>
+  <main>
+    <header><b>Pedido em Dia</b><a href="/docs">API</a></header>
+    <h1>Conferência de compras</h1>
+    <p>
+      Compare o pedido de compra com o cadastro e examine as linhas de origem
+      quando houver uma exceção.
+    </p>
+    <div class="grid">
+      <section class="panel">
+        <h2>Receber documento</h2>
+        <label for="caso">PDF de exemplo</label
+        ><select id="caso">
+          <option value="regular">Pedido regular</option>
+          <option value="divergente">Total divergente</option>
+          <option value="desconhecido">Fornecedor desconhecido</option>
+          <option value="duplicado">Mesmo pedido em outro PDF</option>
+          <option value="rotulos-alternativos">
+            Campos com rótulos alternativos
+          </option>
+          <option value="sem-texto">Página sem texto</option>
+        </select>
+        <div class="actions">
+          <button id="enviar" class="primary">Conferir exemplo</button
+          ><a id="ver" href="/exemplos/regular" target="_blank" rel="noopener"
+            >Ver PDF original</a
+          >
+        </div>
+        <label for="arquivo">Ou escolha um PDF local (até 2 MB)</label
+        ><input id="arquivo" type="file" accept="application/pdf" /><output
+          id="saida"
+          aria-live="polite"
+        ></output>
+        <div id="revisao" hidden>
+          <label for="nota">Justificativa da decisão</label
+          ><input id="nota" minlength="4" />
+          <div class="actions">
+            <button id="ok">Marcar como conferido</button
+            ><button id="recusar">Rejeitar documento</button>
+          </div>
+        </div>
+        <details>
+          <summary>Dados e evidências por página</summary>
+          <pre id="json">Nenhum documento selecionado.</pre>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>Registro e fila de revisão</h2>
+        <div id="lista"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function api(url, body) {
+      const opt =
+        body === undefined
+          ? {}
+          : {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            };
+      const r = await fetch(url, opt);
+      const j = await r.json();
+      if (!r.ok)
+        throw Error(
+          typeof j.detail === "string"
+            ? j.detail
+            : "Não foi possível processar a entrada.",
+        );
+      return j;
+    }
+    async function agir(btn, fn) {
+      btn.disabled = true;
+      try {
+        await fn();
+      } catch (e) {
+        $("saida").textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    function statusPt(valor) {
+      return (
+        {
+          aguarda_aprovacao: "Aguardando aprovação",
+          aprovado: "Aprovado",
+          registrado: "Registrado",
+          revisao: "Em revisão",
+          rejeitado: "Rejeitado",
+          conferido_manualmente: "Conferido manualmente",
+        }[valor] || valor
+      );
+    }
+    function row(list, label) {
+      const r = document.createElement("div");
+      r.className = "row";
+      r.append(document.createTextNode(label));
+      list.append(r);
+      return r;
+    }
+    let selecionado = null;
+    function mostrar(d) {
+      selecionado = d.id;
+      $("saida").textContent =
+        d.arquivo +
+        " · " +
+        statusPt(d.status) +
+        (d.reentrega ? " · já recebido" : "") +
+        (d.motivos.length
+          ? "\n" + d.motivos.join(", ").replaceAll("_", " ")
+          : "");
+      if (
+        d.campos &&
+        Number.isInteger(d.campos.total) &&
+        Number.isInteger(d.soma_centavos)
+      ) {
+        const moeda = (n) =>
+          (n / 100).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        $("saida").textContent +=
+          "\nTotal do PDF: " +
+          moeda(d.campos.total) +
+          " · Soma dos itens: " +
+          moeda(d.soma_centavos);
+      }
+      $("json").textContent = JSON.stringify(d, null, 2);
+      $("revisao").hidden = d.status !== "revisao";
+      $("nota").value = "";
+    }
+    async function refresh() {
+      const rows = await api("/documentos");
+      $("lista").replaceChildren();
+      if (!rows.length)
+        $("lista").textContent =
+          "Escolha um PDF de exemplo para iniciar a conferência.";
+      for (const d of rows) {
+        const r = row(
+          $("lista"),
+          "#" + d.id + " · " + d.arquivo + " · " + statusPt(d.status),
+        );
+        const b = document.createElement("button");
+        b.textContent = "Examinar";
+        b.onclick = () =>
+          agir(b, async () => mostrar(await api("/documentos/" + d.id)));
+        r.append(b);
+      }
+    }
+    async function anexar(bytes, nome) {
+      if (bytes.byteLength > 2000000)
+        throw Error("O documento deve ter no máximo 2 MB.");
+      const a = new Uint8Array(bytes);
+      let raw = "";
+      for (let i = 0; i < a.length; i += 8192)
+        raw += String.fromCharCode(...a.subarray(i, i + 8192));
+      mostrar(
+        await api("/documentos", {
+          mensagem: crypto.randomUUID(),
+          arquivo: nome,
+          conteudo_base64: btoa(raw),
+        }),
+      );
+      await refresh();
+    }
+    $("caso").onchange = () => ($("ver").href = "/exemplos/" + $("caso").value);
+    $("enviar").onclick = () =>
+      agir($("enviar"), async () => {
+        const n = $("caso").value;
+        const r = await fetch("/exemplos/" + n);
+        await anexar(await r.arrayBuffer(), n + ".pdf");
+      });
+    $("arquivo").onchange = () =>
+      agir($("arquivo"), async () => {
+        const f = $("arquivo").files[0];
+        if (f) await anexar(await f.arrayBuffer(), f.name);
+      });
+    for (const [id, acao] of [
+      ["ok", "conferido"],
+      ["recusar", "rejeitar"],
+    ]) {
+      $(id).onclick = () =>
+        agir($(id), async () => {
+          mostrar(
+            await api("/documentos/" + selecionado + "/revisao", {
+              acao,
+              observacao: $("nota").value,
+            }),
+          );
+          await refresh();
+        });
+    }
+    refresh().catch((e) => ($("saida").textContent = e.message));
+  </script>
+</html>

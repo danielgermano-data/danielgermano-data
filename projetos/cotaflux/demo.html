@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>CotaFlux · Mesa de locações</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        16px/1.5 "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 30px 6vw 80px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    header a {
+      color: inherit;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: clamp(2.7rem, 7vw, 5.4rem);
+      letter-spacing: -0.06em;
+      line-height: 1;
+      margin: 44px 0 16px;
+    }
+    h2 {
+      font-size: 1.55rem;
+      line-height: 1.2;
+      margin: 0 0 18px;
+      letter-spacing: -0.035em;
+    }
+    p {
+      max-width: 670px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 14px 0 5px;
+    }
+    textarea,
+    input,
+    select {
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      padding: 10px 12px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 9px 13px;
+      border-radius: 5px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.17fr 1fr;
+      gap: 24px;
+      margin-top: 30px;
+    }
+    .panel {
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+    output {
+      display: block;
+      margin-top: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .row {
+      display: block;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    .row button {
+      padding: 3px 8px;
+      margin-left: 10px;
+    }
+    small {
+      font-size: 0.83rem;
+    }
+    .panel p {
+      margin: 5px 0 10px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    details {
+      margin-top: 18px;
+    }
+    pre {
+      overflow: auto;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--bg);
+      padding: 10px;
+    }
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 18px;
+      }
+      main {
+        padding: 20px 5vw 50px;
+      }
+      h1 {
+        margin-top: 30px;
+      }
+    }
+    :root {
+      --bg: #e5ecf7;
+      --paper: #fff;
+      --ink: #132844;
+      --accent: #244da2;
+      --line: #adbad0;
+      --focus: #a64c05;
+    }
+    .panel:first-child {
+      border-top: 5px solid var(--accent);
+    }
+    header b {
+      font-size: 1.3rem;
+      letter-spacing: -0.05em;
+    }
+    #saida {
+      font-size: 1.22rem;
+      font-weight: 600;
+    }
+  </style>
+  <main>
+    <header><b>CotaFlux</b><a href="/docs">API</a></header>
+    <h1>Mesa de locações</h1>
+    <p>
+      Receba o pedido, consulte a disponibilidade e aprove a reserva de
+      equipamentos para uma diária.
+    </p>
+    <div class="grid">
+      <section class="panel">
+        <h2>Pedido do cliente</h2>
+        <label for="caso">Mensagem de exemplo</label
+        ><select id="caso">
+          <option>Pedido completo</option>
+          <option>Data em aberto</option>
+          <option>Resposta com a data</option>
+          <option>Sem estoque</option></select
+        ><label for="texto">Mensagem</label><textarea id="texto"></textarea>
+        <div class="actions">
+          <button id="enviar" class="primary">Processar pedido</button
+          ><button id="repetir" disabled>Reenviar evento</button>
+        </div>
+        <output id="saida" aria-live="polite"></output>
+        <details>
+          <summary>Resposta da API</summary>
+          <pre id="json">Nenhum pedido enviado.</pre>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>Orçamentos no CRM</h2>
+        <div id="lista"></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function api(url, body) {
+      const opt =
+        body === undefined
+          ? {}
+          : {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            };
+      const r = await fetch(url, opt);
+      const j = await r.json();
+      if (!r.ok)
+        throw Error(
+          typeof j.detail === "string"
+            ? j.detail
+            : "Não foi possível processar a entrada.",
+        );
+      return j;
+    }
+    async function agir(btn, fn) {
+      btn.disabled = true;
+      try {
+        await fn();
+      } catch (e) {
+        $("saida").textContent = e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    function statusPt(valor) {
+      return (
+        {
+          aguarda_aprovacao: "Aguardando aprovação",
+          aprovado: "Aprovado",
+          registrado: "Registrado",
+          revisao: "Em revisão",
+          rejeitado: "Rejeitado",
+          conferido_manualmente: "Conferido manualmente",
+        }[valor] || valor
+      );
+    }
+    function row(list, label) {
+      const r = document.createElement("div");
+      r.className = "row";
+      r.append(document.createTextNode(label));
+      list.append(r);
+      return r;
+    }
+    const msgs = [
+      "Preciso de 2 caixas de som e 1 microfone para 20/09/2035",
+      "Preciso de 2 caixas de som para sábado",
+      "20/09/2035",
+      "Quero 4 projetores para 20/09/2035",
+    ];
+    const conv = crypto.randomUUID();
+    let ultimo = null;
+    const moeda = (n) =>
+      (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    $("texto").value = msgs[0];
+    $("caso").onchange = () => {
+      $("texto").value = msgs[$("caso").selectedIndex];
+    };
+    async function refresh() {
+      const rows = await api("/crm");
+      $("lista").replaceChildren();
+      if (!rows.length)
+        $("lista").textContent =
+          "Os orçamentos aparecerão aqui após a conferência do pedido.";
+      for (const q of rows) {
+        const r = row(
+          $("lista"),
+          "#" +
+            q.id +
+            " · " +
+            q.data.split("-").reverse().join("/") +
+            " · " +
+            moeda(q.total) +
+            " · " +
+            statusPt(q.status),
+        );
+        if (q.status === "aguarda_aprovacao") {
+          const b = document.createElement("button");
+          b.textContent = "Aprovar";
+          b.onclick = () =>
+            agir(b, async () => {
+              await api("/orcamentos/" + q.id + "/aprovar", {});
+              $("saida").textContent = "Reserva aprovada.";
+              await refresh();
+            });
+          r.append(b);
+        }
+      }
+    }
+    async function enviar(d) {
+      const r = await api("/solicitacoes", d);
+      $("saida").textContent =
+        r.mensagem + (r.total_centavos ? " " + moeda(r.total_centavos) : "");
+      $("json").textContent = JSON.stringify(r, null, 2);
+      await refresh();
+    }
+    $("enviar").onclick = () =>
+      agir($("enviar"), async () => {
+        ultimo = {
+          evento: crypto.randomUUID(),
+          conversa: conv,
+          texto: $("texto").value,
+        };
+        $("repetir").disabled = false;
+        await enviar(ultimo);
+      });
+    $("repetir").onclick = () => agir($("repetir"), () => enviar(ultimo));
+    refresh().catch((e) => ($("saida").textContent = e.message));
+  </script>
+</html>

@@ -1,0 +1,33 @@
+{
+  "modelo": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+  "casos": [
+    {
+      "caso": "datas_e_itens",
+      "esperado": "aguarda_aprovacao",
+      "observado": "revisao",
+      "total_centavos": null,
+      "acertou": false
+    },
+    {
+      "caso": "falta_data",
+      "esperado": "aguarda_dados",
+      "observado": "aguarda_dados",
+      "total_centavos": null,
+      "acertou": true
+    },
+    {
+      "caso": "excede_estoque",
+      "esperado": "sem_estoque",
+      "observado": "sem_estoque",
+      "total_centavos": null,
+      "acertou": true
+    },
+    {
+      "caso": "produto_desconhecido",
+      "esperado": "revisao",
+      "observado": "revisao",
+      "total_centavos": null,
+      "acertou": true
+    }
+  ]
+}
