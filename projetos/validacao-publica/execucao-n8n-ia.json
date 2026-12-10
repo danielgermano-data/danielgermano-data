@@ -1,0 +1,160 @@
+{
+  "executado_utc": "2026-12-10T17:24:49.648648+00:00",
+  "cotaflux": {
+    "fonte": "https://eletropecasti.com.br/locacao/",
+    "diarias_centavos": {
+      "PROJ": 12000,
+      "MIC": 11000,
+      "CX12": 12000
+    },
+    "transporte": "webhook n8n",
+    "estoque": "local de teste",
+    "primeira": {
+      "evento": "publico-1",
+      "motor": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+      "itens": {
+        "PROJ": 1,
+        "MIC": 1
+      },
+      "data": "2027-01-24",
+      "status": "aguarda_aprovacao",
+      "orcamento": 1,
+      "total_centavos": 23000,
+      "mensagem": "Orçamento pronto para aprovação."
+    },
+    "reentrega_identica": true,
+    "aprovacao": {
+      "orcamento": 1,
+      "status": "aprovado"
+    },
+    "nova_tentativa_na_data": {
+      "evento": "publico-2",
+      "motor": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+      "itens": {
+        "PROJ": 1
+      },
+      "data": "2027-01-24",
+      "status": "sem_estoque",
+      "mensagem": "Quantidade indisponível na data.",
+      "disponivel": {
+        "PROJ": 0
+      }
+    },
+    "proposta_de_som": {
+      "evento": "publico-3",
+      "motor": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+      "itens": {
+        "CX12": 2
+      },
+      "data": "2027-01-24",
+      "status": "aguarda_aprovacao",
+      "orcamento": 2,
+      "total_centavos": 24000,
+      "mensagem": "Orçamento pronto para aprovação."
+    }
+  },
+  "pedido_em_dia": {
+    "motor": "tabela_crcmg",
+    "origem_email": "MIME de teste local",
+    "entregas": 2,
+    "registros_finais": 3,
+    "documentos": {
+      "processo111.pdf": {
+        "fonte": "https://crcmg.org.br/wp-content/uploads/2025/06/Portal-18.pdf",
+        "sha256_do_original": "7291fcc8b921cec849fa7174550d4b0b979ba62489ec176c3aab8286dc840019",
+        "pagina_recortada_do_original": null,
+        "id": 1,
+        "ordens": [
+          {
+            "pagina": 4,
+            "pedido": "12710",
+            "fornecedor": "FUNDAÇÃO BRASILEIRA DE CONTABILIDADE",
+            "itens": [
+              {
+                "quantidade": 1,
+                "unitario_centavos": 64750,
+                "subtotal_centavos": 64750
+              }
+            ],
+            "total_centavos": 64750,
+            "soma_centavos": 64750,
+            "motivos": []
+          },
+          {
+            "pagina": 5,
+            "pedido": "12711",
+            "fornecedor": "FUNDAÇÃO BRASILEIRA DE CONTABILIDADE",
+            "itens": [
+              {
+                "quantidade": 1,
+                "unitario_centavos": 194250,
+                "subtotal_centavos": 194250
+              }
+            ],
+            "total_centavos": 194250,
+            "soma_centavos": 194250,
+            "motivos": []
+          }
+        ],
+        "status": "revisao",
+        "motivos": [
+          "conferir_com_cadastro_interno"
+        ]
+      },
+      "processo277.pdf": {
+        "fonte": "https://crcmg.org.br/wp-content/uploads/2025/12/Portal-5.pdf",
+        "sha256_do_original": "5eace5db927ed837afc8aa080f93037bf89a5ee2577326b499408d480544d5c3",
+        "pagina_recortada_do_original": null,
+        "id": 2,
+        "ordens": [
+          {
+            "pagina": 4,
+            "pedido": "13896",
+            "fornecedor": "WP Rocket Superior Wordpress Perfomance",
+            "itens": [
+              {
+                "quantidade": 1,
+                "unitario_centavos": 22000,
+                "subtotal_centavos": 22000
+              }
+            ],
+            "total_centavos": 22000,
+            "soma_centavos": 22000,
+            "motivos": []
+          }
+        ],
+        "status": "revisao",
+        "motivos": [
+          "conferir_com_cadastro_interno"
+        ]
+      },
+      "processo177-p15.pdf": {
+        "fonte": "https://crcmg.org.br/wp-content/uploads/2024/11/PROCESSO-COMPLETO-8.pdf",
+        "sha256_do_original": "099e5ecac93f3fc1e89f71f6465d27aa3c3f124a264cfbfecf75b688fdea51f7",
+        "pagina_recortada_do_original": 15,
+        "id": 3,
+        "ordens": [
+          {
+            "pagina": 1,
+            "pedido": "12462",
+            "fornecedor": "PANAMERICANA SUPRIMENTOS PARA INFORMÁTICA LTDA",
+            "itens": [
+              {
+                "quantidade": 2,
+                "unitario_centavos": 6000,
+                "subtotal_centavos": 12000
+              }
+            ],
+            "total_centavos": 12000,
+            "soma_centavos": 12000,
+            "motivos": []
+          }
+        ],
+        "status": "revisao",
+        "motivos": [
+          "conferir_com_cadastro_interno"
+        ]
+      }
+    }
+  }
+}

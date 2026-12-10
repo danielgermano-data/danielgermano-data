@@ -312,6 +312,12 @@
           moeda(d.soma_centavos);
       }
       $("json").textContent = JSON.stringify(d, null, 2);
+      for (const ordem of d.ordens_publicas || []) {
+        const total = Number.isInteger(ordem.total_centavos)
+          ? (ordem.total_centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+          : "total pendente";
+        $("saida").textContent += `\nOrdem ${ordem.pedido} · pág. ${ordem.pagina} · ${total}`;
+      }
       $("revisao").hidden = d.status !== "revisao";
       $("nota").value = "";
     }

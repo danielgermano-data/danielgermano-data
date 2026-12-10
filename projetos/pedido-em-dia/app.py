@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from documentos import conferir, ler
+from documentos import analisar_pdf
 
 ROOT = Path(__file__).resolve().parent
 
@@ -102,19 +102,8 @@ def receber(a: Anexo):
         old = c.execute("SELECT * FROM documentos WHERE hash=?", (digest,)).fetchone()
         if old:
             return represent(old) | {"reentrega": True}
-    linhas, erro = ler(pdf)
     try:
-        dados = (
-            conferir(linhas)
-            if not erro
-            else {
-                "campos": {},
-                "itens": {},
-                "motivos": [erro],
-                "evidencias": [],
-                "motor": "leitura_pdf",
-            }
-        )
+        dados = analisar_pdf(pdf)
     except (RuntimeError, ValueError) as e:
         raise HTTPException(
             503, "Extrator temporariamente indisponível; tente novamente"

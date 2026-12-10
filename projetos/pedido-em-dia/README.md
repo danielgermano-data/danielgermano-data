@@ -6,6 +6,8 @@ Conferência de pedidos de compra recebidos por e-mail. O serviço lê o PDF, co
 
 [Ver a demonstração animada](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
 
+**Teste com ordens de compra públicas.** O leitor reconhece as páginas de ordem no formato do CRCMG dentro de um processo em PDF, extrai número, fornecedor, quantidade e valores e compara os totais. A conferência com o cadastro interno exige revisão humana. [Documentos oficiais e resultados por página](../validacao-publica/README.md)
+
 **Experimente:** abra o PDF “Total divergente”. O documento declara **R$ 111,50**, mas as três unidades a R$ 30,50 somam **R$ 91,50**. Examine as evidências e registre uma decisão com justificativa.
 
 ## Como executar

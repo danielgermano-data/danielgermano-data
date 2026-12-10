@@ -1,9 +1,11 @@
 """Análise de texto. Somente o catálogo e o banco definem preços e estoque."""
 
+import json
 import os
 import re
 import unicodedata
 from datetime import date
+from pathlib import Path
 
 CATALOGO = {
     "CX12": (
@@ -15,6 +17,22 @@ CATALOGO = {
     "MIC": ("Microfone sem fio", 4500, 3, r"(?:microfones?|mics?)(?: sem fio)?"),
     "PROJ": ("Projetor", 18000, 1, r"projetor(?:es)?"),
 }
+
+# O arquivo altera apenas as diárias. Estoque e reservas pertencem à base local.
+if tabela := os.getenv("COTA_DIARIAS_JSON"):
+    diarias = json.loads(Path(tabela).read_text(encoding="utf-8"))
+    if (
+        not isinstance(diarias, dict)
+        or diarias.keys() != CATALOGO.keys()
+        or any(type(v) is not int or v <= 0 for v in diarias.values())
+    ):
+        raise ValueError(
+            "Informe uma diária inteira e positiva em centavos para cada SKU."
+        )
+    CATALOGO = {
+        sku: (nome, diarias[sku], estoque, padrao)
+        for sku, (nome, _, estoque, padrao) in CATALOGO.items()
+    }
 NUM = {
     "um": 1,
     "uma": 1,

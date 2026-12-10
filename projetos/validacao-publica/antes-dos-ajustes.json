@@ -1,0 +1,41 @@
+{
+  "commit": "6e9c0fc014ea1fb4e9453aa2847a25f5d19add4a",
+  "cotaflux": {
+    "evento": "baseline",
+    "motor": "regras",
+    "itens": {
+      "MIC": 1,
+      "PROJ": 1
+    },
+    "data": "2035-09-20",
+    "status": "aguarda_aprovacao",
+    "orcamento": 1,
+    "total_centavos": 22500,
+    "mensagem": "Orçamento pronto para aprovação."
+  },
+  "pedido_em_dia": {
+    "processo111.pdf": {
+      "http": 200,
+      "status": "revisao",
+      "motivos": [
+        "documento_extenso"
+      ],
+      "campos": {}
+    },
+    "processo277.pdf": {
+      "http": 200,
+      "status": "revisao",
+      "motivos": [
+        "linha_sem_interpretacao",
+        "ausente_pedido",
+        "ausente_fornecedor",
+        "ausente_total",
+        "sem_itens",
+        "total_divergente",
+        "fornecedor_desconhecido",
+        "pedido_sem_cadastro"
+      ],
+      "campos": {}
+    }
+  }
+}

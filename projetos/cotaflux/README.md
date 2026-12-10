@@ -6,6 +6,8 @@ Automação de orçamentos para uma locadora de equipamentos. Uma mensagem vira 
 
 [Ver a demonstração animada](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
 
+**Teste com preços publicados.** O verificador lê três diárias no site da Eletropeças TI e as carrega na API por meio de `COTA_DIARIAS_JSON`. O arquivo associa cada SKU ao preço inteiro em centavos. O estoque e a reserva são locais. [Fontes, valores e execução reproduzível](../validacao-publica/README.md)
+
 **Experimente:** envie “Preciso de 2 caixas de som e 1 microfone para 20/09/2035”. Com o catálogo de demonstração, o total é **R$ 285,00**. Aprove pelo CRM e reenvie o mesmo evento para verificar a proteção contra duplicidade.
 
 ## Como executar

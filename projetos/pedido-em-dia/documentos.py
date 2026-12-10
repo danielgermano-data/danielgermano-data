@@ -4,6 +4,7 @@ import io
 import os
 import re
 from pypdf import PdfReader
+from ordens_publicas import TITULO, ler_ordem
 
 CADASTRO = {
     "PC-1001": {
@@ -29,27 +30,61 @@ CABECALHOS = {
 }
 
 
-def ler(pdf):
+def falha_pdf(motivo):
+    return {
+        "campos": {},
+        "itens": {},
+        "motivos": [motivo],
+        "evidencias": [],
+        "motor": "leitura_pdf",
+    }
+
+
+def analisar_pdf(pdf):
     try:
         doc = PdfReader(io.BytesIO(pdf))
         if doc.is_encrypted:
-            return [], "pdf_protegido"
+            return falha_pdf("pdf_protegido")
         if len(doc.pages) > 12:
-            return [], "limite_de_paginas"
+            return falha_pdf("limite_de_paginas")
         linhas = []
+        ordens = []
+        extenso = False
         for page, p in enumerate(doc.pages, 1):
-            # Interrompe documentos fora do contrato em vez de extrair parcialmente.
             text = p.extract_text() or ""
+            if len(text) > 14000:
+                return falha_pdf("documento_extenso")
+            if "Dados do fornecedor" in text and TITULO.search(text):
+                ordem = ler_ordem(p.extract_text(extraction_mode="layout") or "", page)
+                if ordem:
+                    ordens.append(ordem)
+                else:
+                    return falha_pdf("layout_de_ordem_nao_reconhecido")
+            if extenso:
+                continue
             for line in text.splitlines():
                 if line.strip():
                     linhas.append(
                         {"id": len(linhas) + 1, "pagina": page, "texto": line.strip()}
                     )
             if len(linhas) > 150 or sum(len(l["texto"]) for l in linhas) > 14000:
-                return [], "documento_extenso"
-        return linhas, None if linhas else "sem_texto_ocr_necessario"
+                extenso = True
     except Exception:
-        return [], "pdf_ilegivel"
+        return falha_pdf("pdf_ilegivel")
+    if ordens:
+        motivos = ["conferir_com_cadastro_interno"]
+        motivos.extend(m for ordem in ordens for m in ordem["motivos"])
+        return {
+            "campos": {},
+            "itens": {},
+            "motivos": list(dict.fromkeys(motivos)),
+            "evidencias": [],
+            "ordens_publicas": ordens,
+            "motor": "tabela_crcmg",
+        }
+    if extenso:
+        return falha_pdf("documento_extenso")
+    return conferir(linhas) if linhas else falha_pdf("sem_texto_ocr_necessario")
 
 
 def tipo(s):
