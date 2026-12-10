@@ -8,8 +8,8 @@ const icons = {
   flow: '<circle cx="5" cy="12" r="2.7"/><circle cx="18" cy="5" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="M8 12h2c3 0 1-7 5-7m-5 7c3 0 1 7 5 7"/>',
   box: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/>',
   code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-3 18"/>',
-  calendar:
-    '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  alert: '<path d="m12 3 10 17H2zM12 9v5m0 2v1"/>',
+  stop: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   ne: '<path d="M6 18 18 6M8 6h10v10"/>',
   message: '<path d="M4 4h16v13H9l-5 4z"/><path d="M8 8h8m-8 4h5"/>',
@@ -84,11 +84,39 @@ const state = {
   result: null,
   busy: false,
   failed: false,
+  notice: null,
   version: 0,
   conversation: crypto.randomUUID(),
 };
-function announce(s) {
-  $("#feedback").textContent = s;
+const toneIcon = { good: "check", review: "alert", unavailable: "box", error: "stop" };
+function resultTone(status) {
+  if (status === "sem_estoque") return "unavailable";
+  if (status === "aguarda_dados" || status === "revisao") return "review";
+  return "good";
+}
+function route() {
+  return Object.hasOwn(names, location.hash.slice(1)) ? location.hash.slice(1) : "painel";
+}
+function renderNotice() {
+  const el = $("#feedback"), n = state.notice;
+  el.replaceChildren();
+  delete el.dataset.tone;
+  if (!n || n.area !== route() || (n.quote != null && n.area === "orcamentos" && n.quote !== state.selected)) return;
+  el.dataset.tone = n.tone;
+  const glyph = document.createElement("i"), text = document.createElement("span");
+  glyph.innerHTML = icon(toneIcon[n.tone]);
+  text.textContent = n.text;
+  el.append(glyph, text);
+  if (n.retry) {
+    const b = document.createElement("button");
+    b.textContent = "Tentar o mesmo evento";
+    b.onclick = n.retry;
+    el.append(b);
+  }
+}
+function announce(text, tone = "error", options = {}) {
+  state.notice = text ? { area: route(), text, tone, ...options } : null;
+  renderNotice();
 }
 async function api(url, body) {
   const options =
@@ -110,9 +138,7 @@ async function api(url, body) {
   return data;
 }
 function view() {
-  const key = Object.hasOwn(names, location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "painel";
+  const key = route();
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== key));
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.hash === "#" + key) a.setAttribute("aria-current", "page");
@@ -123,14 +149,18 @@ function view() {
     key === "automacao"
       ? "Operação de locações / Fluxos"
       : "Operação de locações";
+  renderNotice();
   return key;
 }
 function go(key) {
-  if (location.hash !== "#" + key) location.hash = key;
+  if (location.hash !== "#" + key) history.pushState(null, "", "#" + key);
   view();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", view);
+new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty("--dock-height", entry.target.offsetHeight + 10 + "px");
+}).observe($(".segment"));
 function line(left, right) {
   return (
     '<div class="rowline"><span>' +
@@ -230,6 +260,7 @@ function draw() {
         (q) =>
           '<button class="record ' +
           (state.selected === q.id ? "selected" : "") +
+          '" aria-pressed="' + String(state.selected === q.id) +
           '" data-id="' +
           q.id +
           '"><span class="itemicon"><i>' +
@@ -244,6 +275,13 @@ function draw() {
       )
       .join("") ||
     '<p class="empty">Os pedidos com data e itens disponíveis aparecem aqui.</p>';
+  const picker = $("#quote-picker");
+  picker.replaceChildren(...state.rows.map(q =>
+    new Option(numberId(q.id) + " · " + dateBR(q.data) + " · " + money(q.total), String(q.id))
+  ));
+  picker.disabled = !state.rows.length;
+  if (picker.disabled) picker.add(new Option("Nenhum orçamento"));
+  else picker.value = String(state.selected);
   $("#stockrows").innerHTML = items
     .map(
       (i) =>
@@ -332,15 +370,18 @@ function drawDeal() {
 function drawFlow() {
   const s = state.summary,
     r = state.result;
+  const outcome = r?.status === "aguarda_aprovacao" ? "Orçamento gerado" : statuses[r?.status] || r?.status;
   $("#flowstate").textContent = state.busy
     ? "Em execução"
     : state.failed
       ? "Falha"
       : r
-        ? "Concluído"
+        ? outcome
         : "Em espera";
-  $("#flowstate").className =
-    "badge" + (r && !state.busy && !state.failed ? " good" : "");
+  const tone = state.failed ? "error" : r && !state.busy ? resultTone(r.status) : "";
+  const focusNode = state.failed ? 0 : !tone ? -1 : tone === "review" ? 1 : 2;
+  if (tone) $("#flowstate").dataset.tone = tone;
+  else delete $("#flowstate").dataset.tone;
   const names = [
     [
       "Entrada",
@@ -358,33 +399,29 @@ function drawFlow() {
       "Regra de negócio",
       "box",
       "Consultar estoque e orçar",
-      r ? statuses[r.status] || r.status : "Disponibilidade para a data",
+      outcome || "Disponibilidade para a data",
     ],
   ];
   $("#nodes").innerHTML = names
-    .map(
-      ([tag, i, title, sub], idx) =>
-        '<div id="node' +
-        idx +
-        '" class="node ' +
-        (r && !state.busy && !state.failed ? "active" : "") +
-        '"><span class="nodetag">' +
-        tag +
-        '</span><div class="nbody"><i>' +
-        icon(i) +
-        "</i><div>" +
-        title +
-        "<small>" +
-        html(sub) +
-        "</small></div></div></div>",
-    )
+    .map(([tag, glyph, title, sub], idx) => {
+      const attributes = idx === focusNode
+        ? 'class="node active" data-tone="' + tone + '"'
+        : 'class="node"';
+      return `<div id="node${idx}" ${attributes}><span class="nodetag">${tag}</span>
+        <div class="nbody"><i>${icon(glyph)}</i><div>${title}<small>${html(sub)}</small></div></div></div>`;
+    })
     .join("");
   let info = state.last
     ? line("Origem", html(s?.transporte)) +
       line("Mensagem", html(state.last.texto))
     : '<p class="empty">Processe um pedido para acompanhar o resultado.</p>';
   if (r && !state.busy) {
-    info += line("Resultado", html(statuses[r.status] || r.status));
+    info += line("Resultado da execução", html(outcome));
+    if (r.orcamento) {
+      info += line("Orçamento", numberId(r.orcamento));
+      const quote = state.rows.find(q => q.id === r.orcamento);
+      if (quote) info += line("Situação no CRM", html(statuses[quote.status] || quote.status));
+    }
     if (r.total_centavos) info += line("Total", money(r.total_centavos));
   }
   $("#runinfo").innerHTML = info;
@@ -394,6 +431,9 @@ function drawFlow() {
 }
 async function send(payload, mode) {
   if (state.busy) return;
+  const area = mode === "new" ? "automacao" : route();
+  const sourceQuote = area === "orcamentos" ? state.selected : null;
+  const eventLabel = "Pedido " + payload.evento.slice(0, 8);
   state.busy = true;
   state.failed = false;
   state.last = payload;
@@ -403,8 +443,10 @@ async function send(payload, mode) {
   if (mode === "new") go("automacao");
   for (const b of ["#enviar", "#try", "#repetir"])
     if ($(b)) $(b).disabled = true;
-  if (mode === "stock")
+  if (mode === "stock") {
+    delete $("#conflict").dataset.tone;
     $("#conflict").textContent = "Consultando disponibilidade…";
+  }
   drawFlow();
   try {
     const r = await api("/mesa/solicitar", payload);
@@ -431,26 +473,30 @@ async function send(payload, mode) {
           n +
           " livres.",
       );
-      $("#conflict").textContent = [r.mensagem, ...balances].join(" ");
-    } else announce(message);
+      stockNotice([r.mensagem, ...balances].join(" "), resultTone(r.status));
+    } else {
+      const label = r.orcamento ? "Orçamento " + numberId(r.orcamento) : eventLabel;
+      announce(label + " · " + message, resultTone(r.status), { area, quote: sourceQuote });
+    }
   } catch (e) {
     state.failed = true;
     $("#json").textContent = e.message;
-    announce(e.message);
-    if (mode === "stock") $("#conflict").textContent = e.message;
+    announce(eventLabel + " · " + e.message, "error", { area, quote: sourceQuote, retry: () => send(payload, mode) });
+    if (mode === "stock") stockNotice(e.message, "error");
   } finally {
     state.busy = false;
     drawFlow();
     $("#try").disabled = false;
     $("#enviar").disabled = false;
     if ($("#repetir")) $("#repetir").disabled = false;
-    if (state.failed) {
-      const b = document.createElement("button");
-      b.textContent = "Tentar o mesmo evento";
-      b.onclick = () => send(payload, mode);
-      $("#feedback").append(" ", b);
-    }
   }
+}
+function stockNotice(text, tone) {
+  const out = $("#conflict");
+  out.dataset.tone = tone;
+  const glyph = document.createElement("i");
+  glyph.innerHTML = icon(toneIcon[tone]);
+  out.replaceChildren(glyph, document.createTextNode(text));
 }
 async function approve(q) {
   const b = $("#aprovar");
@@ -459,30 +505,43 @@ async function approve(q) {
     await api("/orcamentos/" + q.id + "/aprovar", {});
     await refresh();
     announce(
-      "Reserva aprovada. O estoque foi atualizado para " + dateBR(q.data) + ".",
+      "Orçamento " + numberId(q.id) + " · Reserva aprovada. O estoque foi atualizado para " + dateBR(q.data) + ".",
+      "good", { area: "orcamentos", quote: q.id },
     );
   } catch (e) {
-    announce(e.message);
+    announce("Orçamento " + numberId(q.id) + " · " + e.message, "error", { area: "orcamentos", quote: q.id });
     await refresh().catch(() => {});
     if (b.isConnected) b.disabled = false;
   }
 }
-$("#openquote").onclick = () => go("orcamentos");
+$("#openquote").onclick = () => {
+  if (state.result?.orcamento) selectQuote(state.result.orcamento);
+  go("orcamentos");
+};
 $("#repetir-fluxo").onclick = () => send(state.last, "repeat");
 $("#continuar").onclick = () => {
   state.conversation = state.last.conversa;
   openComposer();
 };
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-id]");
-  if (b) {
-    state.selected = Number(b.dataset.id);
-    drawDeal();
-    document
-      .querySelectorAll("#lista .record")
-      .forEach((r) =>
-        r.classList.toggle("selected", Number(r.dataset.id) === state.selected),
-      );
+function selectQuote(id) {
+  state.selected = id;
+  $("#quote-picker").value = String(id);
+  for (const record of document.querySelectorAll("#lista .record")) {
+    record.classList.toggle("selected", Number(record.dataset.id) === id);
+    record.setAttribute("aria-pressed", String(Number(record.dataset.id) === id));
+  }
+  drawDeal();
+  renderNotice();
+}
+$("#quote-picker").onchange = e => selectQuote(Number(e.target.value));
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const target = e.target.closest("[data-id]");
+  if (target) selectQuote(Number(target.dataset.id));
+  const a = e.target.closest('a[href^="#"]');
+  if (a && Object.hasOwn(names, a.hash.slice(1))) {
+    e.preventDefault();
+    go(a.hash.slice(1));
   }
 });
 function openComposer() {
@@ -527,6 +586,7 @@ $("#try").onclick = () => {
 };
 $("#dia").onchange = () => {
   if (!$("#dia").value) return;
+  announce("");
   $("#otherText").value = "1 projetor para " + dateBR($("#dia").value);
   $("#conflict").textContent = "";
   refresh().catch((e) => announce(e.message));

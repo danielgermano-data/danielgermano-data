@@ -4,9 +4,9 @@ Automação de orçamentos para uma locadora de equipamentos. Uma mensagem vira 
 
 ![Demonstração da mesa de locações](docs/demonstracao.png)
 
-[Assistir à demonstração narrada de 54 segundos](docs/cotaflux.mp4) · [Ver a prévia animada](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
+[Ver a ficha no celular](docs/celular.png) · [Assistir ao vídeo da versão anterior (54 s)](docs/cotaflux.mp4) · [Ver a animação da versão anterior](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
 
-**Teste com preços publicados.** O verificador lê três diárias no site da Eletropeças TI e as carrega na API por meio de `COTA_DIARIAS_JSON`. O arquivo associa cada SKU ao preço inteiro em centavos. O estoque e a reserva são locais. [Fontes, valores e execução reproduzível](../validacao-publica/README.md)
+**Teste com preços publicados.** O verificador lê três diárias no site da Eletropeças TI e as carrega na API por meio de `COTA_DIARIAS_JSON`. O arquivo associa cada SKU ao preço inteiro em centavos. O estoque e a reserva são locais. [Fontes, valores e execução reproduzível](https://github.com/danielgermano-data/danielgermano-data/tree/main/projetos/validacao-publica)
 
 **Experimente:** envie “Preciso de 2 caixas de som e 1 microfone para 20/09/2035”. Com o catálogo de demonstração, o total é **R$ 285,00**. Aprove pelo CRM e reenvie o mesmo evento para verificar a proteção contra duplicidade.
 
@@ -90,6 +90,18 @@ python avaliar_modelo.py
 ```
 
 O primeiro comando roda sem provedor. O segundo exige `LLM_BASE_URL` e imprime os resultados de quatro mensagens fictícias em banco temporário. [Resultados da validação](docs/validacao.md).
+
+### Testes da interface
+
+O roteiro cria pedidos em um banco temporário, aprova uma reserva e força uma falha de conexão para testar o reenvio. Percorre as quatro telas, testa as margens do painel, a ampliação do texto, a ficha com valores de seis dígitos e mensagens com códigos longos. O cenário móvel usa toque emulado nos perfis Pixel 7 e iPhone 13.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium firefox webkit
+python tests/verificar_interface.py
+```
+
+Em Linux, use `python -m playwright install --with-deps chromium firefox webkit` para instalar também as bibliotecas de sistema. Para salvar as imagens da execução, acrescente `--capturas capturas` ao último comando.
 
 ## Escopo
 

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
     <meta name="theme-color" content="#171717" />
     <title>CotaFlux · Mesa de locações</title>
     <link rel="stylesheet" href="/interface/tema.css" />
@@ -49,7 +49,6 @@
         </div>
         <div class="tools">
           <label class="date"
-            ><i data-icon="calendar"></i
             ><span class="sr">Data de referência</span
             ><input id="dia" type="date" /></label
           ><button id="new" class="steel">
@@ -158,7 +157,10 @@
       <section id="orcamentos" class="view" hidden>
         <div class="split">
           <aside class="listcol">
-            <h2>Orçamentos no CRM</h2>
+            <h2 id="list-title">Orçamentos no CRM</h2>
+            <label class="quote-picker" for="quote-picker">Selecionar orçamento
+              <select id="quote-picker"></select>
+            </label>
             <div id="lista"></div>
           </aside>
           <article id="detail" class="deal"></article>
