@@ -29,6 +29,8 @@ Construo **pipelines, automações e APIs com Python e SQL**, com foco em qualid
 
 ### Projetos em destaque
 
+[Ver os testes com dados públicos, fontes e resultados por projeto](https://github.com/danielgermano-data/danielgermano-data/blob/main/projetos/dados-publicos.md)
+
 **Projetos pessoais de IA e automação**
 
 | Projeto | O que você pode experimentar |
