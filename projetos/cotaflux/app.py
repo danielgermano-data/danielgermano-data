@@ -7,9 +7,11 @@ from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from typing import Annotated
+from urllib.request import Request, urlopen
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from extracao import CATALOGO, extrair
@@ -33,6 +35,7 @@ def autenticar(authorization: str = Header(default="")):
 
 
 app = FastAPI(title="CotaFlux", version="1.0", dependencies=[Depends(autenticar)])
+app.mount("/interface", StaticFiles(directory=ROOT / "interface"), name="interface")
 
 
 @contextmanager
@@ -184,6 +187,45 @@ def crm():
             dict(r) | {"itens": json.loads(r["itens"])}
             for r in c.execute("SELECT * FROM oportunidades ORDER BY id DESC LIMIT 100")
         ]
+
+
+@app.get("/mesa")
+def mesa(dia: date):
+    with banco() as c:
+        grupos = c.execute(
+            "SELECT status, COUNT(*) AS quantidade, SUM(total) AS total "
+            "FROM oportunidades WHERE data=? GROUP BY status", (dia.isoformat(),)
+        ).fetchall()
+        return {
+            "data": dia,
+            "livres": livres(c, dia.isoformat()),
+            "grupos": {r["status"]: dict(r) for r in grupos},
+            "transporte": "n8n" if os.getenv("COTA_WEBHOOK_URL") else "API local",
+        }
+
+
+@app.post("/mesa/solicitar")
+def solicitar_pela_mesa(m: Mensagem):
+    webhook = os.getenv("COTA_WEBHOOK_URL")
+    if not webhook:
+        return receber(m)
+    try:
+        request = Request(
+            webhook, m.model_dump_json().encode(), {"Content-Type": "application/json"}
+        )
+        with urlopen(request, timeout=115) as response:
+            result = json.load(response)
+        if isinstance(result, list) and len(result) == 1:
+            result = result[0]
+        if (
+            not isinstance(result, dict)
+            or result.get("evento") != m.evento
+            or not result.get("status")
+        ):
+            raise ValueError("Resposta do fluxo sem resultado")
+        return result
+    except (OSError, ValueError) as exc:
+        raise HTTPException(502, "O fluxo n8n não respondeu. Reenvie o mesmo evento.") from exc
 
 
 @app.post("/orcamentos/{id_}/aprovar")

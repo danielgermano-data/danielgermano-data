@@ -4,11 +4,17 @@ Automação de orçamentos para uma locadora de equipamentos. Uma mensagem vira 
 
 ![Demonstração da mesa de locações](docs/demonstracao.png)
 
-[Ver a demonstração animada](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
+[Assistir à demonstração narrada de 54 segundos](docs/cotaflux.mp4) · [Ver a prévia animada](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
 
 **Teste com preços publicados.** O verificador lê três diárias no site da Eletropeças TI e as carrega na API por meio de `COTA_DIARIAS_JSON`. O arquivo associa cada SKU ao preço inteiro em centavos. O estoque e a reserva são locais. [Fontes, valores e execução reproduzível](../validacao-publica/README.md)
 
 **Experimente:** envie “Preciso de 2 caixas de som e 1 microfone para 20/09/2035”. Com o catálogo de demonstração, o total é **R$ 285,00**. Aprove pelo CRM e reenvie o mesmo evento para verificar a proteção contra duplicidade.
+
+## Interface
+
+A mesa reúne o painel de locações, a ficha do orçamento, o acompanhamento da automação e a disponibilidade por data. O gráfico diferencia unidades livres e reservadas. A aprovação humana atualiza o saldo da diária escolhida. O campo de data aceita um link direto, por exemplo `/?dia=2027-01-24`.
+
+A referência visual é o estudo [Tavli CRM, de Tetiana Butenko](https://www.behance.net/gallery/256453667/Tavli-CRM-SaaS-UX-UI-Design). A interface usa Fixel, da MacPaw, com a [licença incluída no projeto](interface/fontes/OFL.txt). Para reproduzir os valores do vídeo, defina `COTA_DIARIAS_JSON` como `docs/diarias-publicas.json` ao iniciar a aplicação.
 
 ## Como executar
 
@@ -55,7 +61,7 @@ $mensagem = @{ evento = 'loc-001'; conversa = 'demo-01'; texto = 'Preciso de 2 c
 Invoke-RestMethod -Method Post -Uri http://localhost:5678/webhook-test/cotaflux -ContentType 'application/json' -Body ($mensagem | ConvertTo-Json)
 ```
 
-A tela local invoca as mesmas funções pelo endpoint `POST /solicitacoes`. O n8n chama `POST /interpretacoes` e depois `POST /eventos/{evento}/processar`. Uma falha entre as etapas permite repetir o evento. O identificador `conversa` mantém o rascunho enquanto falta data ou equipamento. Envie uma correção como novo `evento`, na mesma `conversa`; uma lista explícita substitui os itens do rascunho.
+A tela envia os pedidos a `POST /mesa/solicitar`. Por padrão, essa rota executa o mesmo processamento local de `POST /solicitacoes`. Para passar pelo fluxo publicado, defina `COTA_WEBHOOK_URL` na API com a URL do webhook (por exemplo, `http://127.0.0.1:5678/webhook/cotaflux`). O n8n chama `POST /interpretacoes` e depois `POST /eventos/{evento}/processar`. Uma falha entre as etapas permite repetir o evento. O identificador `conversa` mantém o rascunho enquanto falta data ou equipamento. Envie uma correção como novo `evento`, na mesma `conversa`; uma lista explícita substitui os itens do rascunho.
 
 ## Usar um modelo real
 
