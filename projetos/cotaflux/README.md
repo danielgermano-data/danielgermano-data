@@ -4,7 +4,7 @@ Automação de orçamentos para uma locadora de equipamentos. Uma mensagem vira 
 
 ![Demonstração da mesa de locações](docs/demonstracao.png)
 
-[Ver a ficha no celular](docs/celular.png) · [Assistir ao vídeo da versão anterior (54 s)](docs/cotaflux.mp4) · [Ver a animação da versão anterior](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
+[Ver a ficha no celular](docs/celular.png) · [Assistir no navegador (51 s)](https://danielgermano-data.github.io/#cotaflux) · [Baixar a gravação](docs/cotaflux.mp4) · [Ver a animação da versão anterior](docs/fluxo.gif) · [Consultar os testes com IA](docs/validacao.md)
 
 **Teste com preços publicados.** O verificador lê três diárias no site da Eletropeças TI e as carrega na API por meio de `COTA_DIARIAS_JSON`. O arquivo associa cada SKU ao preço inteiro em centavos. O estoque e a reserva são locais. [Fontes, valores e execução reproduzível](https://github.com/danielgermano-data/danielgermano-data/tree/main/projetos/validacao-publica)
 
